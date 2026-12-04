@@ -1,0 +1,56 @@
+name: ci
+on: [push, pull_request]
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  KVER: "6.18.62"
+  UB_BUILD: /home/runner/ub-build
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q liburing-dev
+      - name: Build (-Wall -Wextra -Werror, static)
+        run: make
+
+  guest:
+    # The real kernel ublk driver in a KVM guest: smoke, kill -9 recovery, replicated failover.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q flex bison bc libelf-dev libssl-dev cpio qemu-system-x86 busybox-static liburing-dev
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm || true
+      - name: Kernel cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.UB_BUILD }}/k-ublk/arch/x86/boot/bzImage
+          key: k-ublk-${{ env.KVER }}-${{ hashFiles('kernel/*.config', 'scripts/build-kernel.sh') }}
+      - name: Build kernel ${{ env.KVER }}
+        run: |
+          [ -f $UB_BUILD/k-ublk/arch/x86/boot/bzImage ] || scripts/build-kernel.sh 2>&1 | tail -20
+      - name: Guest tools
+        run: scripts/build-tools.sh
+      - name: Run suites
+        run: |
+          scripts/run-guest.sh smoke
+          scripts/run-guest.sh recovery
+          scripts/run-guest.sh repl
+      - name: Results
+        if: always()
+        run: python3 scripts/parse.py results/raw/recovery.log results/raw/repl.log | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results/
