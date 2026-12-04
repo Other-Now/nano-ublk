@@ -1,0 +1,30 @@
+/*
+ * Per-request phases of a nano-ublk device, keyed by start sector:
+ *   issue    block:block_rq_issue        the kernel hands the request to ublk
+ *   fetch    uprobe nub_probe_fetch      the server thread sees it (CQE reaped)
+ *   commit   uprobe nub_probe_commit     the backend is done; COMMIT is queued
+ *   complete block:block_rq_complete     the block layer completes it
+ * $1 = the device's dev_t as the block tracepoints print it (major<<20|minor).
+ */
+tracepoint:block:block_rq_issue /args->dev == $1/ { @iss[args->sector] = nsecs; }
+
+uprobe:/usr/bin/nano-ublk:nub_probe_fetch /@iss[arg0]/ {
+	@issue_to_fetch_ns = stats(nsecs - @iss[arg0]);
+	@h_issue_to_fetch_us = hist((nsecs - @iss[arg0]) / 1000);
+	@fet[arg0] = nsecs;
+	delete(@iss[arg0]);
+}
+
+uprobe:/usr/bin/nano-ublk:nub_probe_commit /@fet[arg0]/ {
+	@fetch_to_commit_ns = stats(nsecs - @fet[arg0]);
+	@com[arg0] = nsecs;
+	delete(@fet[arg0]);
+}
+
+tracepoint:block:block_rq_complete /args->dev == $1 && @com[args->sector]/ {
+	@commit_to_complete_ns = stats(nsecs - @com[args->sector]);
+	@h_commit_to_complete_us = hist((nsecs - @com[args->sector]) / 1000);
+	delete(@com[args->sector]);
+}
+
+END { clear(@iss); clear(@fet); clear(@com); }
