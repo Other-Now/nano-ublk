@@ -148,14 +148,39 @@ static void handle_request(struct nub_queue *q, unsigned tag)
 		commit(q, tag, r);
 }
 
+/* --poll-us: hand the pending commits to the kernel without sleeping, then
+ * spin (no syscalls) until the kernel flags new work -- a request for us
+ * arrives as deferred task_work, which sets IORING_SQ_TASKRUN -- or a CQE
+ * shows up, or the budget runs out.  Only then block.  Trades CPU for not
+ * paying a sleep + wakeup per batch. */
+static int poll_then_wait(struct nub_queue *q, int poll_us)
+{
+	int r = io_uring_submit_and_get_events(&q->ring);
+	if (r < 0 || io_uring_cq_ready(&q->ring))
+		return r;
+	uint64_t end = nub_now_ns() + (uint64_t)poll_us * 1000;
+	while (!io_uring_cq_ready(&q->ring) &&
+	       !(IO_URING_READ_ONCE(*q->ring.sq.kflags) & IORING_SQ_TASKRUN)) {
+		if (nub_now_ns() > end) {
+			q->poll_misses++;
+			break;
+		}
+		__builtin_ia32_pause();
+	}
+	q->submits++; /* the submit_and_get_events above */
+	return io_uring_submit_and_wait(&q->ring, 1); /* runs the task_work; sleeps only on a miss */
+}
+
 static void *queue_thread(void *arg)
 {
 	struct nub_queue *q = arg;
 	struct nub_dev *d = q->dev;
 	struct io_uring_params p = {0};
 	/* Only this thread touches the ring; run completion task_work only when
-	 * we enter the kernel to wait, not as an interrupting signal. */
-	p.flags = IORING_SETUP_SINGLE_ISSUER | IORING_SETUP_DEFER_TASKRUN;
+	 * we enter the kernel to wait, not as an interrupting signal.  With
+	 * TASKRUN_FLAG the kernel also sets IORING_SQ_TASKRUN while such work
+	 * (a new ublk request, a backend completion) is pending. */
+	p.flags = IORING_SETUP_SINGLE_ISSUER | IORING_SETUP_DEFER_TASKRUN | IORING_SETUP_TASKRUN_FLAG;
 	int r = io_uring_queue_init_params(2 * q->depth + 8, &q->ring, &p);
 	if (r < 0)
 		die("queue ring", r);
@@ -170,7 +195,10 @@ static void *queue_thread(void *arg)
 	while (q->aborted < q->depth || q->inflight > 0) {
 		/* Batched: every SQE prepared while draining the last batch of CQEs
 		 * goes to the kernel in this one io_uring_enter, which also waits. */
-		r = io_uring_submit_and_wait(&q->ring, 1);
+		if (d->cfg.poll_us)
+			r = poll_then_wait(q, d->cfg.poll_us);
+		else
+			r = io_uring_submit_and_wait(&q->ring, 1);
 		q->submits++;
 		if (r < 0 && r != -EINTR && r != -EBUSY)
 			die("submit_and_wait", r);
@@ -223,7 +251,7 @@ static void usage(void)
 	fprintf(stderr,
 		"usage: nano-ublk add|recover|del [--dev-id N] [--backend null|ram|file|repl]\n"
 		"         [--file PATH] [--size MiB] [--nodes h:p,h:p] [--timeout-ms N]\n"
-		"         [-q queues] [-d depth] [--recovery none|reissue|fail] [--no-batch] [--trace]\n");
+		"         [-q queues] [-d depth] [--recovery none|reissue|fail] [--no-batch] [--poll-us N] [--trace]\n");
 	exit(2);
 }
 
@@ -249,7 +277,8 @@ int main(int argc, char **argv)
 		{"dev-id", 1, 0, 'i'}, {"backend", 1, 0, 'b'}, {"file", 1, 0, 'f'},
 		{"size", 1, 0, 's'}, {"nodes", 1, 0, 'n'}, {"timeout-ms", 1, 0, 't'},
 		{"queues", 1, 0, 'q'}, {"depth", 1, 0, 'd'}, {"recovery", 1, 0, 'r'},
-		{"no-batch", 0, 0, 'B'}, {"trace", 0, 0, 'T'}, {0, 0, 0, 0}};
+		{"no-batch", 0, 0, 'B'}, {"trace", 0, 0, 'T'}, {"poll-us", 1, 0, 'P'},
+		{0, 0, 0, 0}};
 	int o;
 	optind = 2;
 	while ((o = getopt_long(argc, argv, "q:d:", opts, NULL)) != -1) {
@@ -265,6 +294,7 @@ int main(int argc, char **argv)
 		case 'r': c->flags = parse_recovery(optarg); break;
 		case 'B': c->batch = false; break;
 		case 'T': c->trace = true; break;
+		case 'P': c->poll_us = atoi(optarg); break;
 		default: usage();
 		}
 	}
@@ -347,19 +377,20 @@ int main(int argc, char **argv)
 	else
 		r = ctrl_cmd(d, UBLK_U_CMD_START_DEV, d->info.dev_id, NULL, 0, getpid());
 	if (r < 0) die(c->recover ? "END_USER_RECOVERY" : "START_DEV", r);
-	printf("NUB ready dev=/dev/ublkb%u pid=%d backend=%s queues=%d depth=%d batch=%d flags=0x%llx\n",
+	printf("NUB ready dev=/dev/ublkb%u pid=%d backend=%s queues=%d depth=%d batch=%d poll_us=%d flags=0x%llx\n",
 	       d->info.dev_id, getpid(), c->backend, d->info.nr_hw_queues, d->info.queue_depth,
-	       c->batch, (unsigned long long)d->info.flags);
+	       c->batch, c->poll_us, (unsigned long long)d->info.flags);
 	fflush(stdout);
 
 	int sig;
 	sigwait(&sigs, &sig);
 	ctrl_cmd(d, UBLK_U_CMD_STOP_DEV, d->info.dev_id, NULL, 0, 0);
-	uint64_t ios = 0, submits = 0;
+	uint64_t ios = 0, submits = 0, misses = 0;
 	for (int i = 0; i < d->info.nr_hw_queues; i++) {
 		pthread_join(d->q[i].thread, NULL);
 		ios += d->q[i].ios;
 		submits += d->q[i].submits;
+		misses += d->q[i].poll_misses;
 	}
 	/* DEL_DEV waits until the last reference to the device is gone, and
 	 * our open /dev/ublkcN (plus the descriptor mmaps) is one of them. */
@@ -368,8 +399,9 @@ int main(int argc, char **argv)
 		munmap((void *)d->q[i].iod, (d->q[i].depth * sizeof(struct ublksrv_io_desc) + pg - 1) & ~(pg - 1));
 	close(d->cdev_fd);
 	r = ctrl_cmd(d, UBLK_U_CMD_DEL_DEV, d->info.dev_id, NULL, 0, 0);
-	printf("NUB exit dev=%u ios=%llu io_uring_enter=%llu per_io=%.3f del=%d\n", d->info.dev_id,
-	       (unsigned long long)ios, (unsigned long long)submits, ios ? (double)submits / ios : 0, r);
+	printf("NUB exit dev=%u ios=%llu io_uring_enter=%llu per_io=%.3f poll_misses=%llu del=%d\n",
+	       d->info.dev_id, (unsigned long long)ios, (unsigned long long)submits,
+	       ios ? (double)submits / ios : 0, (unsigned long long)misses, r);
 	if (d->be->close) d->be->close(d->be);
 	return 0;
 }

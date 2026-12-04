@@ -43,6 +43,7 @@ struct nub_config {
 	uint64_t size_mb;
 	int nr_queues, depth, dev_id;
 	int timeout_ms;      /* repl: per-request deadline before failover */
+	int poll_us;         /* spin this long for new work before sleeping (0 = never) */
 	uint64_t flags;      /* UBLK_F_* recovery flags */
 	bool recover, batch, trace;
 };
@@ -59,7 +60,7 @@ struct nub_queue {
 	pthread_t thread;
 	void *bpriv;   /* backend per-queue state */
 	/* counters, read by main thread at exit */
-	uint64_t ios, submits;
+	uint64_t ios, submits, poll_misses;
 };
 
 struct nub_dev {

@@ -84,8 +84,8 @@ suite_perf() {
 suite_batch() {
 	for rep in $(seq 1 $REPS); do
 		for be in null ram; do
-			for mode in batch nobatch; do
-				UARGS=""; [ $mode = nobatch ] && UARGS=--no-batch
+			for mode in batch nobatch poll; do
+				case $mode in batch) UARGS="" ;; nobatch) UARGS=--no-batch ;; poll) UARGS="--poll-us ${POLL_US:-50}" ;; esac
 				dev_up ublk-$be
 				[ $be = ram ] && fill $DEV ${SZ}M
 				for qd in 1 32 128; do
