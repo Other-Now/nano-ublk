@@ -1,7 +1,7 @@
 /* zwriter: generation-stamped block writer and checker for the failover and
  * zombie-fencing tests.
  *
- *   zwriter write DEV --secs S --state FILE [--threads T] [--blocks B]
+ *   zwriter write DEV --secs S --state FILE [--threads T] [--blocks B] [--rounds N]
  *       T threads, each owning B consecutive 4 KiB blocks, rewrite their
  *       blocks round-robin with O_DIRECT; every block carries
  *       {magic, block, generation}.  The last *acknowledged* generation of
@@ -30,6 +30,7 @@ struct blk { uint32_t magic; uint32_t pad; uint64_t block; uint64_t gen; };
 static const char *g_dev;
 static int g_threads = 4, g_blocks = 64;
 static double g_secs = 3;
+static uint64_t g_rounds; /* 0 = until --secs; else stop after this many passes */
 static uint64_t *g_acked;
 static uint64_t g_ops, g_errs, g_max_ns;
 static uint64_t g_t0;
@@ -50,7 +51,7 @@ static void *writer(void *arg)
 	struct blk *b = aligned_alloc(BS, BS);
 	memset(b, 0xab, BS);
 	uint64_t end = g_t0 + (uint64_t)(g_secs * 1e9), ops = 0, errs = 0, maxns = 0;
-	for (uint64_t gen = 1; now_ns() < end; gen++) {
+	for (uint64_t gen = 1; now_ns() < end && (!g_rounds || gen <= g_rounds); gen++) {
 		for (int i = 0; i < g_blocks && now_ns() < end; i++) {
 			uint64_t blk = (uint64_t)id * g_blocks + i;
 			b->magic = MAGIC;
@@ -87,6 +88,7 @@ int main(int argc, char **argv)
 	g_dev = argv[2];
 	for (int i = 3; i + 1 < argc; i += 2) {
 		if (!strcmp(argv[i], "--secs")) g_secs = atof(argv[i + 1]);
+		else if (!strcmp(argv[i], "--rounds")) g_rounds = strtoull(argv[i + 1], 0, 10);
 		else if (!strcmp(argv[i], "--state")) state = argv[i + 1];
 		else if (!strcmp(argv[i], "--threads")) g_threads = atoi(argv[i + 1]);
 		else if (!strcmp(argv[i], "--blocks")) g_blocks = atoi(argv[i + 1]);

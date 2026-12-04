@@ -110,19 +110,21 @@ suite_batch() {
 }
 
 # ------------------------------------------------------------ recovery
-# 16 threads x 2048 blocks (128 MiB): one pass over a thread's blocks takes
-# longer than the run, so data written before the kill is not simply rewritten
-# afterwards -- a backend that lost it (ram) shows up in the check.
+# 16 threads x 2048 blocks (128 MiB), each block written exactly once
+# (--rounds 1); the server is killed early in the pass.  Blocks acked before
+# the kill must still be there after recovery: a backend that lost them
+# (ram dies with the process) shows up in the check.
 recovery_trial() {   # VARIANT BACKEND RECOVERY TRIAL
 	ublk_del; rm -f /tmp/rec.img
 	ublk_up /tmp/u.log --backend $2 --file /tmp/rec.img --size $SZ -q 2 -d 64 --recovery $3 || return
-	zwriter write /dev/ublkb0 --secs 1.6 --threads 16 --blocks 2048 --state /tmp/zstate >/tmp/zw.out 2>&1 &
+	zwriter write /dev/ublkb0 --rounds 1 --secs 30 --threads 16 --blocks 2048 --state /tmp/zstate >/tmp/zw.out 2>&1 &
 	ZP=$!
-	sleep 0.5
+	sleep ${KILL_AT:-0.15}
 	t0=$(now_ns)
 	kill -9 $UPID
 	wait $UPID 2>/dev/null
 	rec=fail
+	rm -f /tmp/r.log
 	if [ $3 != none ]; then
 		nano-ublk recover --dev-id 0 --backend $2 --file /tmp/rec.img --size $SZ >/tmp/r.log 2>&1 &
 		UPID=$!
@@ -132,6 +134,7 @@ recovery_trial() {   # VARIANT BACKEND RECOVERY TRIAL
 	wait $ZP
 	zw=$(grep '^ZW {' /tmp/zw.out | cut -c4-)
 	stall=$(grep -c '^ZW stall' /tmp/zw.out)
+	ebusy=$(sed -n 's/.*recovery started after \([0-9.]*\) ms.*/\1/p' /tmp/r.log 2>/dev/null)
 	if [ $rec = ok ]; then
 		zc=$(zwriter check /dev/ublkb0 --state /tmp/zstate | grep '^ZC {' | cut -c4-)
 		ublk_down /tmp/r.log
@@ -139,7 +142,7 @@ recovery_trial() {   # VARIANT BACKEND RECOVERY TRIAL
 		zc='{"error":"device gone"}'
 	fi
 	ublk_del
-	emit "{\"test\":\"recovery\",\"variant\":\"$1\",\"trial\":$4,\"recovered\":\"$rec\",\"kill_to_ready_ms\":$(( (t1 - t0) / 1000000 )),\"stalled_threads\":$stall,\"writer\":${zw:-null},\"check\":${zc:-null}}"
+	emit "{\"test\":\"recovery\",\"variant\":\"$1\",\"trial\":$4,\"recovered\":\"$rec\",\"kill_to_ready_ms\":$(( (t1 - t0) / 1000000 )),\"ebusy_ms\":${ebusy:-null},\"stalls_over_5ms\":$stall,\"writer\":${zw:-null},\"check\":${zc:-null}}"
 }
 
 suite_recovery() {
@@ -256,6 +259,7 @@ ftrace_run() {   # LABEL BACKEND QD
 
 suite_trace() {
 	emit "{\"test\":\"trace-env\",\"tsc_mhz\":\"$TSC_MHZ\"}"
+	export BPFTRACE_KERNEL_SOURCE=/kheaders BPFTRACE_KERNEL_BUILD=/kheaders
 	ftrace_run ram-qd1 ram 1
 	ftrace_run file-qd1 file 1
 	ftrace_run ram-qd32 ram 32
@@ -302,6 +306,33 @@ suite_debug() {
 	sleep 1
 	echo "--- after TERM"; cat /tmp/u.log
 	for t in /proc/$UPID/task/*; do echo "$t $(cat $t/comm) wchan=$(cat $t/wchan) state=$(grep State $t/status)"; cat $t/stack 2>/dev/null; done
+}
+
+suite_recdbg() {
+	TR=/sys/kernel/tracing
+	for mode in fail reissue; do
+		ublk_del; rm -f /tmp/rec.img
+		ublk_up /tmp/u.log --backend file --file /tmp/rec.img --size $SZ -q 2 -d 64 --recovery $mode || return
+		zwriter write /dev/ublkb0 --rounds 1 --secs 30 --threads 16 --blocks 2048 --state /tmp/zstate >/tmp/zw.out 2>&1 &
+		ZP=$!
+		sleep 0.15
+		echo > $TR/trace
+		echo ${GRAPH_FN:-ublk_ch_release_work_fn} > $TR/set_graph_function
+		echo ${GRAPH_DEPTH:-2} > $TR/max_graph_depth
+		echo function_graph > $TR/current_tracer
+		echo 1 > $TR/tracing_on
+		echo "KILL" > $TR/trace_marker
+		kill -9 $UPID; wait $UPID 2>/dev/null
+		nano-ublk recover --dev-id 0 --backend file --file /tmp/rec.img --size $SZ >/tmp/r.log 2>&1 & UPID=$!
+		wait_for /tmp/r.log "NUB ready" 400
+		echo "READY" > $TR/trace_marker
+		echo 0 > $TR/tracing_on
+		echo "=== mode=$mode"; cat /tmp/r.log | grep recovery
+		grep -v '^#' $TR/trace | grep -E '[#*@$] +[0-9.]+ us|KILL|READY' | head -${GRAPH_LINES:-40}
+		echo nop > $TR/current_tracer; echo > $TR/set_graph_function
+		wait $ZP
+		ublk_down /tmp/r.log
+	done
 }
 
 emit "{\"test\":\"env\",\"suite\":\"$SUITE\",\"kernel\":\"$(uname -r)\",\"cpus\":$(nproc),\"mem_kb\":$(awk '/MemTotal/ {print $2}' /proc/meminfo)}"

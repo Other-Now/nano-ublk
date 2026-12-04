@@ -27,7 +27,7 @@ if [ ! -x "$T/perf" ]; then
   fetch "$T/root" linux-tools-$PERFV libtraceevent1 libdw1t64 libelf1t64 libunwind8 libslang2 libbabeltrace1 \
     libpython3.12t64 libperl5.38t64 libcap2 libzstd1 liblzma5 libnuma1 libopencsd1 libpfm4 libtracefs1 libdebuginfod1t64 \
     libglib2.0-0t64 libbz2-1.0 libssl3t64 libcrypt1 libexpat1 libffi8 libsqlite3-0 libtinfo6 libncursesw6
-  cp "$T/root/usr/lib/linux-tools-$PERFV/perf" "$T/perf"
+  cp "$T/root/usr/lib/linux-tools-$PERFV/perf" "$T/perf" || echo "no perf (only the batch suite needs it)" >&2
 fi
 # bpftrace pulls in LLVM 18 and bcc; it only goes into the "trace" initramfs.
 [ -x "$T/root/usr/bin/bpftrace" ] || fetch "$T/root" bpftrace libbpf1 libbpfcc libclang1-18 libllvm18 libclang-cpp18 \
@@ -36,4 +36,4 @@ if [ ! -x "$T/busybox" ]; then
   if [ -x "$HOME/nv-build/tools/busybox" ]; then cp "$HOME/nv-build/tools/busybox" "$T/busybox"
   else fetch "$T/bb" busybox-static; cp "$T/bb/usr/bin/busybox" "$T/busybox" 2>/dev/null || cp "$T/bb/bin/busybox" "$T/busybox"; fi
 fi
-ls -la "$T"/{nano-ublk,nano-ublk-node,zwriter,busybox,perf} "$T/root/usr/bin/fio" "$T/root/usr/bin/bpftrace"
+ls -la "$T"/{nano-ublk,nano-ublk-node,zwriter,busybox} "$T/root/usr/bin/fio"

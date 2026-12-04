@@ -152,5 +152,92 @@ def main():
         print(md)
 
 
+def overhead(path):
+    agg = defaultdict(list)
+    for m, job in fio_lines(path, "overhead"):
+        if job:
+            agg[m["mode"]].append(rd(job))
+    out = ["| tracing | QD1 IOPS | p50 µs | p99 µs |", "|---|---:|---:|---:|"]
+    js = []
+    for mode in ("none", "ftrace", "bpftrace"):
+        v = agg.get(mode, [])
+        r = dict(mode=mode, n=len(v), iops=med([x[0] for x in v]), p50_us=med([x[1] for x in v]),
+                 p99_us=med([x[2] for x in v]))
+        js.append(r)
+        out.append(f"| {mode} | {r['iops']/1000:.1f}k | {r['p50_us']:.1f} | {r['p99_us']:.1f} |")
+    return "\n".join(out), js
+
+
+def pct(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(len(xs) * p))] if xs else float("nan")
+
+
+def recovery(path):
+    rows = defaultdict(list)
+    for d in nub_json(path, "recovery"):
+        rows[d["variant"]].append(d)
+    out = ["| variant | trials | recovered | kill→ready ms (median, max) | EBUSY wait ms (median) | app write errors | acked blocks lost or zeroed |",
+           "|---|---:|---:|---:|---:|---:|---:|"]
+    for v in ("file-reissue", "file-fail", "ram-reissue", "file-none"):
+        r = rows.get(v, [])
+        if not r:
+            continue
+        rec = sum(x["recovered"] == "ok" for x in r)
+        k = [x["kill_to_ready_ms"] for x in r if x["recovered"] == "ok"]
+        eb = [x["ebusy_ms"] for x in r if isinstance(x.get("ebusy_ms"), (int, float))]
+        errs = [x["writer"]["errors"] for x in r if x.get("writer")]
+        lost = [x["check"].get("lost", 0) + x["check"].get("corrupt", 0) for x in r if "blocks" in x.get("check", {})]
+        out.append(f"| {v} | {len(r)} | {rec} | {med(k):.0f}, {max(k) if k else float('nan'):.0f} | {med(eb):.1f} | "
+                   f"{min(errs)}–{max(errs)} | {'–'.join(map(str, sorted({min(lost), max(lost)}))) if lost else 'device gone'} |")
+    return "\n".join(out), rows
+
+
+def repl(path):
+    rows = defaultdict(list)
+    for d in nub_json(path, "repl"):
+        rows[(d["kind"], d["fence"], d["timeout_ms"])].append(d)
+    out = ["| fault | fencing | timeout | trials | failover stall ms (median, max) | writer max latency ms (median) | lost acked blocks (total) | trials with loss | stale writes rejected / applied |",
+           "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for key in (("kill", "fence", 200), ("stop", "fence", 200), ("stop", "nofence", 200), ("stop", "fence", 50)):
+        r = rows.get(key, [])
+        if not r:
+            continue
+        st_ = [float(re.search(r"stall_ms=([0-9.]+)", x["failover"]).group(1)) for x in r if "stall_ms" in x["failover"]]
+        ml = [x["writer"]["max_lat_ms"] for x in r]
+        lost = [x["check"]["lost"] + x["check"]["corrupt"] for x in r]
+        fen = sum(x["backup"]["fenced"] for x in r)
+        stale = sum(x["backup"]["stale_applied"] for x in r)
+        out.append(f"| {'kill -9' if key[0] == 'kill' else 'SIGSTOP'} primary | {key[1]} | {key[2]} | {len(r)} | "
+                   f"{med(st_):.1f}, {max(st_):.1f} | {med(ml):.1f} | {sum(lost)} | {sum(1 for x in lost if x)} | {fen} / {stale} |")
+    return "\n".join(out), rows
+
+
+def trace(path):
+    out = ["| run | requests | issue → server sees it | server work | commit → complete | total |",
+           "|---|---:|---:|---:|---:|---:|"]
+    for d in nub_json(path, "ftrace"):
+        f = lambda k: f"{d[k][0]/1000:.1f} / {d[k][1]/1000:.1f}"
+        out.append(f"| {d['label']} | {d['requests']} | {f('issue_to_fetch_ns')} | {f('fetch_to_commit_ns')} | "
+                   f"{f('commit_to_complete_ns')} | {f('total_ns')} |")
+    out.append("\nµs, p50 / p99. ftrace: block_rq_issue/complete + the server's trace_marker lines, TSC clock, joined by sector.")
+    md2, js = overhead(path)
+    return "\n".join(out) + "\n\n" + md2, js
+
+
+EXTRA = {"recovery": recovery, "repl": repl, "trace": trace}
+_main = main
+
+
+def main():  # noqa: F811
+    _main()
+    for p in sys.argv[1:]:
+        name = Path(p).stem
+        if name in EXTRA:
+            md, _ = EXTRA[name](p)
+            (RES / f"{name}.md").write_text(md + "\n", encoding="utf-8", newline="\n")
+            print(md)
+
+
 if __name__ == "__main__":
     main()
