@@ -1,0 +1,5 @@
+{"test":"env","suite":"smoke","kernel":"6.18.62","cpus":4,"mem_kb":2028248}
+{"test":"smoke","backend":"null","fio_rc":0,"exit":"NUB exit dev=0 ios=390909 io_uring_enter=267161 per_io=0.683 del=0"}
+{"test":"smoke","backend":"ram","fio_rc":0,"exit":"NUB exit dev=0 ios=32769 io_uring_enter=15050 per_io=0.459 del=0"}
+{"test":"smoke","backend":"file","fio_rc":0,"exit":"NUB exit dev=0 ios=32769 io_uring_enter=13877 per_io=0.423 del=0"}
+{"test":"smoke","backend":"repl","fio_rc":0,"replicas_identical":true}

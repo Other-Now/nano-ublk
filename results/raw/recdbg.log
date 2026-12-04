@@ -1,0 +1,75 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+Booting from ROM...
+c[?7l[2JNUB-BEGIN suite=recdbg kernel=6.18.62 cpus=4
+NUB {"test":"env","suite":"recdbg","kernel":"6.18.62","cpus":4,"mem_kb":2028248}
+[    1.938957] I/O error, dev ublkb0, sector 192808 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    1.995067] I/O error, dev ublkb0, sector 78368 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.048866] I/O error, dev ublkb0, sector 175720 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.107371] I/O error, dev ublkb0, sector 143432 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.168862] I/O error, dev ublkb0, sector 127096 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.218408] I/O error, dev ublkb0, sector 258064 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.270648] I/O error, dev ublkb0, sector 241264 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.318710] I/O error, dev ublkb0, sector 208968 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.385005] I/O error, dev ublkb0, sector 110520 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    2.453551] I/O error, dev ublkb0, sector 44856 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+=== mode=fail
+nano-ublk: recovery started after 586.8 ms of EBUSY
+ 2)               |  /* KILL */
+ 0)               |  ublk_ch_release_work_fn() {
+ 0)   0.405 us    |    _raw_spin_lock();
+ 0)   0.288 us    |    get_device();
+ 0)   0.196 us    |    _raw_spin_unlock();
+ 0)   0.274 us    |    mutex_lock();
+ 0)   0.480 us    |    errno_to_blk_status();
+ 0) * 56097.74 us |    blk_mq_end_request();
+ 0)   4.268 us    |    __local_bh_enable_ip();
+ 0)   1.365 us    |    errno_to_blk_status();
+ 0) * 53787.69 us |    blk_mq_end_request();
+ 0)   3.587 us    |    __local_bh_enable_ip();
+ 0)   1.828 us    |    errno_to_blk_status();
+ 0) * 58474.66 us |    blk_mq_end_request();
+ 0)   2.101 us    |    __local_bh_enable_ip();
+ 0)   1.982 us    |    errno_to_blk_status();
+ 0) * 61496.59 us |    blk_mq_end_request();
+ 0)   1.559 us    |    __local_bh_enable_ip();
+ 0)   2.634 us    |    errno_to_blk_status();
+ 0) * 49494.60 us |    blk_mq_end_request();
+ 0) + 40.340 us   |    __local_bh_enable_ip();
+ 0)   1.914 us    |    errno_to_blk_status();
+ 0) * 52221.75 us |    blk_mq_end_request();
+ 0)   0.263 us    |    __local_bh_enable_ip();
+ 0)   1.340 us    |    errno_to_blk_status();
+ 0) * 48017.08 us |    blk_mq_end_request();
+ 0)   0.259 us    |    __local_bh_enable_ip();
+ 0)   0.252 us    |    errno_to_blk_status();
+ 0) * 66254.62 us |    blk_mq_end_request();
+ 0)   4.043 us    |    __local_bh_enable_ip();
+ 0)   2.930 us    |    errno_to_blk_status();
+ 0) * 68565.00 us |    blk_mq_end_request();
+ 0)   0.326 us    |    __local_bh_enable_ip();
+ 0)   1.566 us    |    errno_to_blk_status();
+ 0) * 63224.80 us |    blk_mq_end_request();
+ 0)   4.229 us    |    __local_bh_enable_ip();
+ 0)   3.771 us    |    errno_to_blk_status();
+ 0) + 45.538 us   |    blk_mq_end_request();
+ 0)   0.201 us    |    __local_bh_enable_ip();
+ 0)   0.198 us    |    errno_to_blk_status();
+=== mode=reissue
+nano-ublk: recovery started after 4.5 ms of EBUSY
+ 1)               |  /* KILL */
+ 0)               |  ublk_ch_release_work_fn() {
+ 0)   0.309 us    |    _raw_spin_lock();
+ 0)   0.199 us    |    get_device();
+ 0)   0.138 us    |    _raw_spin_unlock();
+ 0)   0.201 us    |    mutex_lock();
+ 0)   0.574 us    |    blk_mq_requeue_request();
+ 0)   0.147 us    |    mutex_unlock();
+ 0)   4.436 us    |    blk_mq_kick_requeue_list();
+ 0) + 11.037 us   |    mutex_lock();
+ 0)   0.165 us    |    mutex_unlock();
+ 0)   0.161 us    |    put_device();
+ 0)   0.199 us    |    ublk_put_device();
+ 0) + 22.546 us   |  }
+ 3)               |  /* READY */
+NUB-END
+[    5.065757] reboot: Power down

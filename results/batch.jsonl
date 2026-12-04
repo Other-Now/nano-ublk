@@ -1,0 +1,19 @@
+{"test":"env","suite":"batch","kernel":"6.18.62","cpus":4,"mem_kb":2028244}
+{"test":"batch-exit","be":"null","mode":"batch","rep":1,"exit":"NUB exit dev=0 ios=2207728 io_uring_enter=1637228 per_io=0.742 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"null","mode":"nobatch","rep":1,"exit":"NUB exit dev=0 ios=3268803 io_uring_enter=5789543 per_io=1.771 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"null","mode":"poll","rep":1,"exit":"NUB exit dev=0 ios=3047142 io_uring_enter=4918255 per_io=1.614 poll_misses=6473 del=0"}
+{"test":"batch-exit","be":"ram","mode":"batch","rep":1,"exit":"NUB exit dev=0 ios=2006827 io_uring_enter=1157752 per_io=0.577 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"ram","mode":"nobatch","rep":1,"exit":"NUB exit dev=0 ios=2125982 io_uring_enter=2733792 per_io=1.286 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"ram","mode":"poll","rep":1,"exit":"NUB exit dev=0 ios=2325452 io_uring_enter=2710640 per_io=1.166 poll_misses=8397 del=0"}
+{"test":"batch-exit","be":"null","mode":"batch","rep":2,"exit":"NUB exit dev=0 ios=1337096 io_uring_enter=804530 per_io=0.602 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"null","mode":"nobatch","rep":2,"exit":"NUB exit dev=0 ios=2080970 io_uring_enter=3146232 per_io=1.512 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"null","mode":"poll","rep":2,"exit":"NUB exit dev=0 ios=2349070 io_uring_enter=3366704 per_io=1.433 poll_misses=14547 del=0"}
+{"test":"batch-exit","be":"ram","mode":"batch","rep":2,"exit":"NUB exit dev=0 ios=2161585 io_uring_enter=1307632 per_io=0.605 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"ram","mode":"nobatch","rep":2,"exit":"NUB exit dev=0 ios=1904315 io_uring_enter=2330625 per_io=1.224 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"ram","mode":"poll","rep":2,"exit":"NUB exit dev=0 ios=2181740 io_uring_enter=2413934 per_io=1.106 poll_misses=8673 del=0"}
+{"test":"batch-exit","be":"null","mode":"batch","rep":3,"exit":"NUB exit dev=0 ios=2079492 io_uring_enter=1505888 per_io=0.724 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"null","mode":"nobatch","rep":3,"exit":"NUB exit dev=0 ios=858468 io_uring_enter=1182306 per_io=1.377 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"null","mode":"poll","rep":3,"exit":"NUB exit dev=0 ios=2452049 io_uring_enter=3720459 per_io=1.517 poll_misses=7410 del=0"}
+{"test":"batch-exit","be":"ram","mode":"batch","rep":3,"exit":"NUB exit dev=0 ios=1661297 io_uring_enter=838267 per_io=0.505 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"ram","mode":"nobatch","rep":3,"exit":"NUB exit dev=0 ios=2420461 io_uring_enter=3106416 per_io=1.283 poll_misses=0 del=0"}
+{"test":"batch-exit","be":"ram","mode":"poll","rep":3,"exit":"NUB exit dev=0 ios=2120560 io_uring_enter=2541228 per_io=1.198 poll_misses=7344 del=0"}

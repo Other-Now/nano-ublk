@@ -1,0 +1,82 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+Booting from ROM...
+c[?7l[2JNUB-BEGIN suite=recovery kernel=6.18.62 cpus=4
+NUB {"test":"env","suite":"recovery","kernel":"6.18.62","cpus":4,"mem_kb":2028248}
+NUB {"test":"recovery","variant":"file-reissue","trial":1,"recovered":"ok","kill_to_ready_ms":55,"ebusy_ms":4.5,"stalls_over_5ms":36,"writer":{"ops":32768,"errors":0,"max_lat_ms":9.997,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+[    5.697380] I/O error, dev ublkb0, sector 22408 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    5.739648] I/O error, dev ublkb0, sector 218288 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    5.790844] I/O error, dev ublkb0, sector 169400 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    5.884560] I/O error, dev ublkb0, sector 235488 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    6.035301] I/O error, dev ublkb0, sector 54560 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    6.153134] I/O error, dev ublkb0, sector 38168 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    6.294825] I/O error, dev ublkb0, sector 96520 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    6.400214] I/O error, dev ublkb0, sector 136768 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    6.484283] I/O error, dev ublkb0, sector 251136 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[    6.542961] I/O error, dev ublkb0, sector 120024 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+NUB {"test":"recovery","variant":"file-fail","trial":1,"recovered":"ok","kill_to_ready_ms":936,"ebusy_ms":918.8,"stalls_over_5ms":44,"writer":{"ops":32756,"errors":12,"max_lat_ms":922.838,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+NUB {"test":"recovery","variant":"ram-reissue","trial":1,"recovered":"ok","kill_to_ready_ms":899,"ebusy_ms":9.6,"stalls_over_5ms":471,"writer":{"ops":32768,"errors":0,"max_lat_ms":880.937,"secs":30.00},"check":{"blocks":32768,"ok":28823,"lost":0,"ahead":0,"corrupt":3945}}
+NUB {"test":"recovery","variant":"file-reissue","trial":2,"recovered":"ok","kill_to_ready_ms":61,"ebusy_ms":7.0,"stalls_over_5ms":150,"writer":{"ops":32768,"errors":0,"max_lat_ms":16.178,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+[   18.957338] I/O error, dev ublkb0, sector 102144 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.043149] I/O error, dev ublkb0, sector 134920 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.120224] I/O error, dev ublkb0, sector 69248 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.166598] I/O error, dev ublkb0, sector 85592 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.210653] I/O error, dev ublkb0, sector 151032 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.256236] I/O error, dev ublkb0, sector 200192 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.416816] I/O error, dev ublkb0, sector 3816 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.476480] I/O error, dev ublkb0, sector 182432 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.521679] I/O error, dev ublkb0, sector 36024 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   19.565741] I/O error, dev ublkb0, sector 52512 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+NUB {"test":"recovery","variant":"file-fail","trial":2,"recovered":"ok","kill_to_ready_ms":691,"ebusy_ms":667.4,"stalls_over_5ms":49,"writer":{"ops":32758,"errors":10,"max_lat_ms":672.191,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+NUB {"test":"recovery","variant":"ram-reissue","trial":2,"recovered":"ok","kill_to_ready_ms":56,"ebusy_ms":6.8,"stalls_over_5ms":15,"writer":{"ops":32768,"errors":0,"max_lat_ms":16.694,"secs":30.00},"check":{"blocks":32768,"ok":3099,"lost":0,"ahead":0,"corrupt":29669}}
+NUB {"test":"recovery","variant":"file-reissue","trial":3,"recovered":"ok","kill_to_ready_ms":56,"ebusy_ms":10.4,"stalls_over_5ms":45,"writer":{"ops":32768,"errors":0,"max_lat_ms":139.621,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+[   28.273301] I/O error, dev ublkb0, sector 37904 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.322908] I/O error, dev ublkb0, sector 185048 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.368790] I/O error, dev ublkb0, sector 86776 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.413551] I/O error, dev ublkb0, sector 121112 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.471553] I/O error, dev ublkb0, sector 103512 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.568541] I/O error, dev ublkb0, sector 219808 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.612497] I/O error, dev ublkb0, sector 170400 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.666830] I/O error, dev ublkb0, sector 70736 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.717575] I/O error, dev ublkb0, sector 21672 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   28.773714] I/O error, dev ublkb0, sector 235768 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+NUB {"test":"recovery","variant":"file-fail","trial":3,"recovered":"ok","kill_to_ready_ms":619,"ebusy_ms":573.7,"stalls_over_5ms":180,"writer":{"ops":32757,"errors":11,"max_lat_ms":578.534,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+NUB {"test":"recovery","variant":"ram-reissue","trial":3,"recovered":"ok","kill_to_ready_ms":60,"ebusy_ms":10.3,"stalls_over_5ms":101,"writer":{"ops":32768,"errors":0,"max_lat_ms":20.283,"secs":30.00},"check":{"blocks":32768,"ok":27667,"lost":0,"ahead":0,"corrupt":5101}}
+NUB {"test":"recovery","variant":"file-reissue","trial":4,"recovered":"ok","kill_to_ready_ms":53,"ebusy_ms":6.9,"stalls_over_5ms":16,"writer":{"ops":32768,"errors":0,"max_lat_ms":11.219,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+[   37.073374] I/O error, dev ublkb0, sector 133000 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.156549] I/O error, dev ublkb0, sector 51656 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.208189] I/O error, dev ublkb0, sector 229504 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.262943] I/O error, dev ublkb0, sector 67632 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.321736] I/O error, dev ublkb0, sector 199152 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.382479] I/O error, dev ublkb0, sector 166080 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.441694] I/O error, dev ublkb0, sector 2568 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.514692] I/O error, dev ublkb0, sector 100800 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.595979] I/O error, dev ublkb0, sector 19240 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   37.860508] I/O error, dev ublkb0, sector 248472 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+NUB {"test":"recovery","variant":"file-fail","trial":4,"recovered":"ok","kill_to_ready_ms":946,"ebusy_ms":879.7,"stalls_over_5ms":98,"writer":{"ops":32755,"errors":13,"max_lat_ms":905.542,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+NUB {"test":"recovery","variant":"ram-reissue","trial":4,"recovered":"ok","kill_to_ready_ms":62,"ebusy_ms":2.6,"stalls_over_5ms":272,"writer":{"ops":32768,"errors":0,"max_lat_ms":19.896,"secs":30.00},"check":{"blocks":32768,"ok":21663,"lost":0,"ahead":0,"corrupt":11105}}
+NUB {"test":"recovery","variant":"file-reissue","trial":5,"recovered":"ok","kill_to_ready_ms":87,"ebusy_ms":6.6,"stalls_over_5ms":39,"writer":{"ops":32768,"errors":0,"max_lat_ms":85.795,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+[   46.370372] I/O error, dev ublkb0, sector 186136 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.423866] I/O error, dev ublkb0, sector 250064 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.480703] I/O error, dev ublkb0, sector 5560 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.536865] I/O error, dev ublkb0, sector 216744 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.594031] I/O error, dev ublkb0, sector 120368 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.651918] I/O error, dev ublkb0, sector 87272 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.701559] I/O error, dev ublkb0, sector 55520 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.752393] I/O error, dev ublkb0, sector 22016 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.852189] I/O error, dev ublkb0, sector 71464 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   46.906844] I/O error, dev ublkb0, sector 169880 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+NUB {"test":"recovery","variant":"file-fail","trial":5,"recovered":"ok","kill_to_ready_ms":640,"ebusy_ms":600.2,"stalls_over_5ms":25,"writer":{"ops":32757,"errors":11,"max_lat_ms":604.719,"secs":30.00},"check":{"blocks":32768,"ok":32768,"lost":0,"ahead":0,"corrupt":0}}
+NUB {"test":"recovery","variant":"ram-reissue","trial":5,"recovered":"ok","kill_to_ready_ms":63,"ebusy_ms":4.8,"stalls_over_5ms":30,"writer":{"ops":32768,"errors":0,"max_lat_ms":15.663,"secs":30.00},"check":{"blocks":32768,"ok":13619,"lost":0,"ahead":0,"corrupt":19149}}
+[   52.234472] I/O error, dev ublkb0, sector 136400 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.234491] I/O error, dev ublkb0, sector 87248 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.234607] I/O error, dev ublkb0, sector 87256 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.302415] I/O error, dev ublkb0, sector 136408 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.307722] I/O error, dev ublkb0, sector 251296 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.307789] I/O error, dev ublkb0, sector 104144 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.309353] I/O error, dev ublkb0, sector 169360 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.309504] I/O error, dev ublkb0, sector 38320 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.309510] I/O error, dev ublkb0, sector 21632 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+[   52.309516] I/O error, dev ublkb0, sector 152968 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+NUB {"test":"recovery","variant":"file-none","trial":1,"recovered":"fail","kill_to_ready_ms":5,"ebusy_ms":null,"stalls_over_5ms":19,"writer":{"ops":10140,"errors":22628,"max_lat_ms":510.090,"secs":30.00},"check":{"error":"device gone"}}
+NUB-END
+[   52.972528] reboot: Power down

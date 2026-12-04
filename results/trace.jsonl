@@ -1,0 +1,5 @@
+{"test":"env","suite":"trace","kernel":"6.18.62","cpus":4,"mem_kb":2541272}
+{"test":"trace-env","tsc_mhz":"2400.008"}
+{"test":"ftrace","label":"ram-qd1","requests":20000,"tsc_mhz":2400.008,"issue_to_fetch_ns":[13785,142412],"fetch_to_commit_ns":[2730,50315],"commit_to_complete_ns":[1902,16236],"total_ns":[19717,176429]}
+{"test":"ftrace","label":"file-qd1","requests":20000,"tsc_mhz":2400.008,"issue_to_fetch_ns":[11715,59758],"fetch_to_commit_ns":[23595,114490],"commit_to_complete_ns":[1797,4601],"total_ns":[37708,151247]}
+{"test":"ftrace","label":"ram-qd32","requests":20000,"tsc_mhz":2400.008,"issue_to_fetch_ns":[57313,367460],"fetch_to_commit_ns":[1386,15874],"commit_to_complete_ns":[29582,179513],"total_ns":[91445,510112]}
